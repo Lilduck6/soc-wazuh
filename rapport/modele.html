@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labo SOC Wazuh + Suricata · compte rendu</title>
+<style>
+:root{
+  --fond:#0a1220; --carte:#111c30; --ligne:#2a3b5a; --texte:#e8eef9; --doux:#a9b8d3;
+  --accent:#4ee0a1; --alerte:#ff7a6b; --moyen:#ffc857; --info:#7cb7ff;
+  --ff:system-ui,'Segoe UI',Roboto,sans-serif; --ff-code:ui-monospace,'Cascadia Code',Consolas,monospace;
+  --t-texte:1rem; --t-petit:.84rem; --rayon:.6rem; --marge:clamp(1rem,4vw,3rem);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--fond);color:var(--texte);font-family:var(--ff);font-size:var(--t-texte);line-height:1.55}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{max-width:64rem;margin:0 auto;padding:var(--marge)}
+header{margin-bottom:2.2rem}
+.etiquette{font-family:var(--ff-code);font-size:var(--t-petit);color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.12;margin:.4rem 0 .8rem}
+.intro{color:var(--doux);max-width:46rem}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem;margin:1.6rem 0 2.4rem}
+.chiffre{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:1rem}
+.chiffre b{display:block;font-size:2rem;line-height:1.1;color:var(--accent)}
+.chiffre span{font-size:var(--t-petit);color:var(--doux)}
+h2{font-size:1.35rem;margin:2.4rem 0 .4rem}
+.legende{color:var(--doux);font-size:var(--t-petit);margin-bottom:.9rem}
+.schema{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin-top:1rem}
+.noeud{background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);padding:1rem}
+.noeud h3{font-size:1rem}
+.noeud p{font-size:var(--t-petit);color:var(--doux);margin-top:.3rem}
+.noeud code{font-family:var(--ff-code);color:var(--info)}
+table{width:100%;border-collapse:collapse;background:var(--carte);border:1px solid var(--ligne);border-radius:var(--rayon);overflow:hidden}
+caption{text-align:left;padding:.2rem 0 .6rem;color:var(--doux);font-size:var(--t-petit)}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--ligne);vertical-align:top;font-size:.92rem}
+th{font-size:var(--t-petit);color:var(--doux);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.niv{display:inline-block;min-width:2.2rem;text-align:center;border-radius:.35rem;padding:.1rem .45rem;font-family:var(--ff-code);font-size:var(--t-petit);font-weight:700;color:#0a1220}
+.niv.haut{background:var(--alerte)} .niv.moyen{background:var(--moyen)} .niv.bas{background:var(--info)}
+.mitre{font-family:var(--ff-code);font-size:var(--t-petit);color:var(--doux)}
+.src{font-size:var(--t-petit);color:var(--doux)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cmd{font-family:var(--ff-code);font-size:var(--t-petit);background:#070d18;border:1px solid var(--ligne);border-radius:.4rem;padding:.35rem .6rem;display:inline-block;margin:.2rem 0 .8rem;color:var(--texte);overflow-wrap:anywhere}
+.reserve{margin-top:2.4rem;border-left:3px solid var(--moyen);padding:.2rem 0 .2rem 1rem;color:var(--doux);font-size:.92rem}
+footer{margin-top:2.6rem;color:var(--doux);font-size:var(--t-petit)}
+@media (max-width:42rem){ th:nth-child(4),td:nth-child(4){display:none} }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="etiquette">Alexandre Ducret · Infrastructure sécurisée</p>
+  <h1>Un mini centre de supervision de la sécurité : Wazuh et Suricata face à de vraies attaques</h1>
+  <p class="intro">Deux machines virtuelles sur un réseau privé. Je lance des attaques courantes depuis un troisième poste et je regarde ce que le SOC détecte, avec le niveau de gravité et la technique MITRE ATT&amp;CK associée. Tout ci-dessous provient des alertes réellement enregistrées par le serveur Wazuh.</p>
+</header>
+
+<section aria-label="Chiffres clés" class="chiffres" id="chiffres"></section>
+
+<h2>Architecture</h2>
+<div class="schema">
+  <div class="noeud"><h3>Poste d'attaque</h3><p>WSL Ubuntu sur le PC : <code>nmap</code>, <code>hydra</code>, <code>curl</code>. Les scripts refusent toute cible hors <code>192.168.56.0/24</code>.</p></div>
+  <div class="noeud"><h3>soc-cible <code>.21</code></h3><p>Ubuntu 26.04, Apache, SSH par mot de passe faible exprès. <strong>Agent Wazuh</strong> + <strong>Suricata 8</strong> (53 753 signatures dont 3 écrites pour le labo).</p></div>
+  <div class="noeud"><h3>soc-wazuh <code>.20</code></h3><p>Wazuh 4.14.11 : serveur, indexeur, tableau de bord. Réponse active : blocage de l'attaquant au pare-feu pendant 60 s après une force brute.</p></div>
+</div>
+
+<div id="sections"></div>
+
+<p class="reserve"><strong>Limites assumées.</strong> Labo isolé sur mon PC, cible volontairement vulnérable, attaques simples. L'attaquant apparaît avec l'adresse de mon PC, donc le blocage coupe aussi mon administration pendant 60 s. Ce n'est pas un SOC de production : c'est la preuve que je sais monter la chaîne détection, alerte et réaction, et la lire.</p>
+<footer>Données : <code>alertes.json</code>, exportées du serveur Wazuh le 17/12/2026. Scripts du labo : dossier <code>soc-wazuh</code>.</footer>
+</main>
+
+<script id="donnees" type="application/json">/*DONNEES*/</script>
+<script>
+const d = JSON.parse(document.getElementById('donnees').textContent);
+const groupes = [
+  { titre:'1. Reconnaissance : balayage de ports', cmd:'nmap -sV -p 1-1024 192.168.56.21',
+    ids:['S:ET SCAN Possible Nmap User-Agent Observed'], note:'Détecté par Suricata (signature Emerging Threats), remonté dans Wazuh.' },
+  { titre:'2. Force brute SSH', cmd:'hydra -l demo -P mots-de-passe.txt ssh://192.168.56.21',
+    ids:['5760','5557','2502','5763','651','652'], note:'La règle 5763 (niveau 10) déclenche la réponse active : l’adresse de l’attaquant est bloquée (651), puis débloquée 60 s plus tard (652).' },
+  { titre:'3. Attaques web', cmd:'curl : injection SQL, XSS, ../../etc/passwd, user-agent sqlmap et nikto',
+    ids:['31101','31104','31106','S:Suricata : LABO','S:Suricata : ET INFO'], note:'Règles web de Wazuh (journal Apache) et Suricata (trafic réseau) se complètent : mêmes requêtes, deux regards.' },
+  { titre:'4. Après l’intrusion : persistance', cmd:'création d’un compte sudo, dépôt d’un shell web, modification de sshd_config',
+    ids:['5902','5901','2947','5403','5402','554','553','5903'], note:'Le contrôle d’intégrité des fichiers (FIM) voit apparaître puis disparaître le shell web ; les comptes et groupes créés sont tracés.' }
+];
+const lignes = d.regles.map(r => ({...r, cle: r.source==='suricata' ? 'S:'+r.description : r.id}));
+const classe = n => n>=10 ? 'haut' : n>=6 ? 'moyen' : 'bas';
+const echapper = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let utilisees = 0;
+document.getElementById('sections').innerHTML = groupes.map(g => {
+  const l = lignes.filter(r => g.ids.some(i => r.cle === i || r.cle.startsWith(i) && i.startsWith('S:')));
+  utilisees += l.length;
+  const corps = l.sort((a,b)=>b.niveau-a.niveau||b.n-a.n).map(r =>
+    `<tr><td><span class="niv ${classe(r.niveau)}">${r.niveau}</span></td><td>${echapper(r.description)}<div class="src">${r.source==='suricata'?'Suricata':'Wazuh · règle '+r.id}</div></td><td class="n">${r.n}</td><td class="mitre">${r.mitre.join(' ')||'–'}</td></tr>`).join('');
+  return `<h2>${g.titre}</h2><div class="cmd">${echapper(g.cmd)}</div><p class="legende">${g.note}</p>
+  <table><caption class="sr">${g.titre}</caption><thead><tr><th>Niveau</th><th>Détection</th><th class="n">Alertes</th><th>MITRE</th></tr></thead><tbody>${corps}</tbody></table>`;
+}).join('');
+const total = lignes.reduce((s,r)=>s+r.n,0);
+const hauts = lignes.filter(r=>r.niveau>=10).reduce((s,r)=>s+r.n,0);
+const techniques = new Set(lignes.flatMap(r=>r.mitre)).size;
+document.getElementById('chiffres').innerHTML = [
+  [total,'alertes utiles sur la cible'], [lignes.length,'détections différentes'], [hauts,'alertes de niveau 10'], [techniques,'techniques MITRE ATT&CK vues'], ['2 + 1','VM + poste d’attaque']
+].map(([n,t])=>`<div class="chiffre"><b>${n}</b><span>${t}</span></div>`).join('');
+</script>
+</body>
+</html>
