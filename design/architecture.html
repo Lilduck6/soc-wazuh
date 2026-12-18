@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="commun.css">
+<style>
+body{width:1600px;height:700px;overflow:hidden;position:relative;background:radial-gradient(800px 360px at 50% 0%,rgba(124,183,255,.10),transparent 70%),var(--fond)}
+.titre{position:absolute;left:64px;top:44px;font-size:18px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.reseau{position:absolute;left:48px;right:48px;top:96px;bottom:44px;border:1.5px dashed var(--ligne);border-radius:22px}
+.reseau b{position:absolute;right:26px;top:-14px;background:var(--fond);padding:0 14px;font-size:16px;color:var(--doux);letter-spacing:.08em;font-weight:400}
+.box{position:absolute;top:140px;height:480px;background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:26px 28px}
+.box h2{font-size:34px;margin-bottom:4px}
+.box .ip{font-size:16px;color:var(--doux);letter-spacing:.04em;margin-bottom:20px}
+.pill{display:block;border:1px solid var(--ligne);border-radius:10px;padding:12px 16px;margin-top:11px;font-size:19px;background:rgba(7,13,24,.55)}
+.pill small{display:block;color:var(--doux);font-size:14px;margin-top:2px}
+.a{left:84px;width:330px;border-color:rgba(255,122,107,.55)}.a h2{color:var(--alerte)}
+.c{left:610px;width:390px}.c h2{color:var(--info)}
+.s{left:1196px;width:330px;border-color:rgba(78,224,161,.55)}.s h2{color:var(--accent)}
+.pill.sur{border-color:rgba(124,183,255,.6)}
+.pill.ver{border-color:rgba(78,224,161,.5)}
+svg{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;font-size:15px;color:var(--doux);text-align:center;width:196px;line-height:1.35}
+.lbl b{display:block;font-size:16px;font-weight:700}
+</style>
+<div class="titre mono">Architecture du labo</div>
+<div class="reseau"><b class="mono">réseau hôte seul 192.168.56.0/24 · rien ne sort</b></div>
+
+<svg width="1600" height="700" viewBox="0 0 1600 700">
+  <defs>
+    <marker id="r" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#ff7a6b"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#7cb7ff"/></marker>
+    <marker id="v" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#4ee0a1"/></marker>
+  </defs>
+  <line x1="414" y1="330" x2="606" y2="330" stroke="#ff7a6b" stroke-width="3.5" marker-end="url(#r)"/>
+  <line x1="1000" y1="300" x2="1192" y2="300" stroke="#7cb7ff" stroke-width="3.5" marker-end="url(#b)"/>
+  <line x1="1192" y1="440" x2="1004" y2="440" stroke="#4ee0a1" stroke-width="3.5" stroke-dasharray="10 8" marker-end="url(#v)"/>
+</svg>
+<div class="lbl mono" style="left:414px;top:262px;color:#ff7a6b"><b>4 attaques</b>nmap · hydra · curl</div>
+<div class="lbl mono" style="left:1000px;top:232px;color:#7cb7ff"><b>journaux + eve.json</b>agent Wazuh</div>
+<div class="lbl mono" style="left:1000px;top:456px;color:#4ee0a1"><b>réponse active</b>firewall-drop, 60 s</div>
+
+<div class="box a">
+  <h2>Attaquant</h2><div class="ip mono">WSL Ubuntu · 192.168.56.1</div>
+  <span class="pill mono">01 · scan de ports<small>nmap</small></span>
+  <span class="pill mono">02 · force brute SSH<small>hydra</small></span>
+  <span class="pill mono">03 · attaques web<small>curl : SQLi, XSS, traversée</small></span>
+  <span class="pill mono">04 · après intrusion<small>compte sudo, shell.php</small></span>
+</div>
+<div class="box c">
+  <h2>soc-cible</h2><div class="ip mono">VM Ubuntu · 192.168.56.21</div>
+  <span class="pill mono">Apache + SSH<small>la cible, faible exprès</small></span>
+  <span class="pill mono sur">Suricata 8<small>53 753 signatures + 3 règles</small></span>
+  <span class="pill mono">Intégrité des fichiers<small>/etc/ssh · /var/www/html</small></span>
+  <span class="pill mono ver">Agent Wazuh 4.14<small>envoie tout au serveur</small></span>
+</div>
+<div class="box s">
+  <h2>soc-wazuh</h2><div class="ip mono">VM Ubuntu · 192.168.56.20</div>
+  <span class="pill mono ver">Serveur Wazuh<small>règles, corrélation, MITRE</small></span>
+  <span class="pill mono ver">Indexeur<small>stocke les alertes</small></span>
+  <span class="pill mono ver">Tableau de bord<small>https · lecture des alertes</small></span>
+</div>
+</html>

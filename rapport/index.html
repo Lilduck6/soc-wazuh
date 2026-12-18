@@ -52,7 +52,7 @@ footer{margin-top:2.6rem;color:var(--doux);font-size:var(--t-petit)}
 <main>
 <header>
   <p class="etiquette">Alexandre Ducret · Infrastructure sécurisée</p>
-  <h1>Un mini centre de supervision de la sécurité : Wazuh et Suricata face à de vraies attaques</h1>
+  <h1>Un mini centre de supervision de la sécurité&nbsp;: Wazuh et Suricata face à de vraies attaques</h1>
   <p class="intro">Deux machines virtuelles sur un réseau privé. Je lance des attaques courantes depuis un troisième poste et je regarde ce que le SOC détecte, avec le niveau de gravité et la technique MITRE ATT&amp;CK associée. Tout ci-dessous provient des alertes réellement enregistrées par le serveur Wazuh.</p>
 </header>
 
@@ -76,7 +76,7 @@ footer{margin-top:2.6rem;color:var(--doux);font-size:var(--t-petit)}
 const d = JSON.parse(document.getElementById('donnees').textContent);
 const groupes = [
   { titre:'1. Reconnaissance : balayage de ports', cmd:'nmap -sV -p 1-1024 192.168.56.21',
-    ids:['S:ET SCAN Possible Nmap User-Agent Observed'], note:'Détecté par Suricata (signature Emerging Threats), remonté dans Wazuh.' },
+    ids:['S:Suricata : ET SCAN'], note:'Détecté par Suricata (signature Emerging Threats), remonté dans Wazuh.' },
   { titre:'2. Force brute SSH', cmd:'hydra -l demo -P mots-de-passe.txt ssh://192.168.56.21',
     ids:['5760','5557','2502','5763','651','652'], note:'La règle 5763 (niveau 10) déclenche la réponse active : l’adresse de l’attaquant est bloquée (651), puis débloquée 60 s plus tard (652).' },
   { titre:'3. Attaques web', cmd:'curl : injection SQL, XSS, ../../etc/passwd, user-agent sqlmap et nikto',

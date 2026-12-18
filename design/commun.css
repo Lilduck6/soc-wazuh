@@ -1,0 +1,8 @@
+:root{
+  --fond:#0a1220; --fond-2:#0d1830; --carte:#111c30; --ligne:#2a3b5a; --texte:#e8eef9; --doux:#a9b8d3;
+  --accent:#4ee0a1; --alerte:#ff7a6b; --moyen:#ffc857; --info:#7cb7ff;
+  --ff:'Segoe UI',system-ui,Roboto,sans-serif; --ff-code:'Cascadia Code',Consolas,ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--fond);color:var(--texte);font-family:var(--ff)}
+.mono{font-family:var(--ff-code)}
